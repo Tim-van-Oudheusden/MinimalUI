@@ -77,11 +77,13 @@ change them here, change them there too (`DocsClaimsTest` fails if a Settings pa
 
    **Don't `gh release delete` it while `main` still has its `versionName`.** The Release workflow publishes any
    `versionName` on `main` that has no release (`CONTRIBUTING.md#releasing`), and it runs on every merge that touches
-   `app/build.gradle.kts`. So the next such merge, or a manual rerun, publishes that version again. With
-   `--cleanup-tag` it builds the current `main` under the old tag and `versionCode`, so devices that already have the
-   broken build are never offered it. Without `--cleanup-tag` it republishes the broken commit. Keeping the release
-   and its tag keeps the version marked as released. Delete it, if at all, only after the fix-forward release
-   (step 2) is published.
+   `app/build.gradle.kts`. With `--cleanup-tag`, the next such merge or a manual run builds the current `main` under the
+   old tag and `versionCode`, so devices that already have the broken build are never offered it. Without
+   `--cleanup-tag` the tag stays on the broken commit: rerunning the original release run, or running the workflow
+   while `main` is still at that commit, republishes the broken APK, and a run on any later commit fails with
+   `Tag v<versionName> marks <sha>, not <sha>`. Don't follow that error's advice to delete the tag and rerun while
+   `main` still has the broken `versionName`: that is the `--cleanup-tag` case. Keeping the release and its tag keeps
+   the version marked as released. Delete it, if at all, only after the fix-forward release (step 2) is published.
 2. Ship the fix forward as fast as possible: pulling the APK does not reach devices that already downloaded it. Bump
    `versionName`/`versionCode` in the same PR that fixes the bug, per `CONTRIBUTING.md#cutting-a-release`. Note in the
    release notes (or a pinned issue) that the previous version should be upgraded away from immediately.
