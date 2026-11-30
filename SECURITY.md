@@ -24,7 +24,7 @@ Report it privately through GitHub: the repository's **Security** tab → **Repo
 
 Include what you can of:
 
-- the MinimalUI version (Settings → About) and the phone and Android version
+- the MinimalUI version and commit (MinimalUI settings → About) and the phone and Android version
 - what an attacker can do, and what they need first (another app installed, physical access, a crafted app label, …)
 - steps or a proof of concept that reproduce it
 - for a leaked secret: where you found it
