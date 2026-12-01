@@ -96,6 +96,19 @@ class PrMetricsScriptTest {
         assertEquals("| Other | 1 | 0 | 1 | 0% |", result.row("Other"))
     }
 
+    // A signature starts with the delimiter and "hive: "; a line with the delimiter alone is a maintainer sign-off.
+    @Test
+    fun `a sign-off line that starts with the bare delimiter is not a signature`() {
+        val result =
+            report(
+                pr(13, merged = true, branch = "fix/13-crash", body = "Fixes #13\\n\\n-- Tim"),
+                pr(14, merged = false, branch = "fix/14-crash", body = "Fixes #14\\n\\n— Tim"),
+            )
+
+        assertEquals("| Agent | 0 | 0 | 0 | n/a |", result.row("Agent"))
+        assertEquals("| Other | 2 | 1 | 1 | 50% |", result.row("Other"))
+    }
+
     // pr-source.jq reads a missing body as empty, so without `body` signed runs land in Other and nothing fails.
     @Test
     fun `the workflow requests the PR body the source rule reads`() {
