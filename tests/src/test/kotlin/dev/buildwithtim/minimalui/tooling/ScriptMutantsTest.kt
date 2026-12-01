@@ -234,6 +234,20 @@ class ScriptMutantsTest {
                 PrMetricsScriptTest::class.java,
                 "a PR body that quotes Hive's two-hyphen signature mid-line counts as agent work",
             ),
+            Mutant(
+                "scripts/lib/pr-source.jq",
+                "startswith(\"— hive: \")",
+                "startswith(\"— \")",
+                PrMetricsScriptTest::class.java,
+                "a maintainer PR ending in an em-dash attribution line counts as agent work",
+            ),
+            Mutant(
+                "scripts/lib/pr-source.jq",
+                "startswith(\"-- hive: \")",
+                "startswith(\"-- \")",
+                PrMetricsScriptTest::class.java,
+                "a maintainer PR ending in a \"-- \" sign-off line counts as agent work",
+            ),
         )
 
     @After
