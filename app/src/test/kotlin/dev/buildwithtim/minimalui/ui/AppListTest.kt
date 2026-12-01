@@ -461,6 +461,23 @@ class AppListTest {
     }
 
     @Test
+    fun `a block added or removed above the page keeps the same apps on screen`() {
+        show(manyApps)
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        val page = rowsOnScreen()
+        assertTrue(rowLabel(0) !in page)
+
+        content = root(manyApps.take(2), manyApps)
+        assertEquals(page, rowsOnScreen())
+        rule.onNodeWithText(page[1]).assertIsFocused()
+
+        content = ListContent.Apps(manyApps.map { RootEntry.App(it) })
+        assertEquals(page, rowsOnScreen())
+        rule.onNodeWithText(page[1]).assertIsFocused()
+    }
+
+    @Test
     @Config(qualifiers = "w360dp-h360dp")
     fun `a square screen shows only whole rows and fills the page`() {
         show(manyApps)

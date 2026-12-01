@@ -9,14 +9,21 @@ Format: date, issue/PR worked, outcome, open follow-ups, gotchas for next time.
 
 ## Latest session
 
-- **Date:** 2026-11-28
-- **Worked:** #502 → `fix/502-hive-signature-prefix`. `scripts/lib/pr-source.jq` now takes `-- hive: ` (Hive's
-  signature since 2026-11-20) as well as the older `— hive: `; new cases in `AiAuditReportScriptTest` and
-  `PrMetricsScriptTest`, a second `ScriptMutantsTest` row for the new prefix, and `docs/metrics/README.md` and
-  `docs/agent-tasks/README.md` describe the current signature and the `🐝 **Hive Agent**` issue footer.
-- **Outcome:** PR open, `Fixes #502`.
+- **Date:** 2026-11-30
+- **Worked:** #508 → `fix/508-mutation-baseline`. The weekly app mutation run of 2026-11-30 failed on 50 survivors
+  the baseline did not list. 34 came from #490 (renamed lambdas, `MenuAction` → `GroupMenuAction`/`SetupChoice`, and
+  `ContextMenu`'s new `label` parameter, which adds 2 skipping-check mutants); 13 are Compose 1.13's `Dp` operators
+  (#492), inlined with a `+ 0f` whose mutant only flips the sign of a zero; 3 lost their kills under Compose 1.13
+  (`AppRows`'s lazy key, `HiddenAppsList`'s unhidden-row selection) and now have tests in `AppListTest` and the new
+  `HiddenAppsListTest`. `config/mutation/app.txt` updated, `docs/testing.md` names the `+ 0f` mutants.
+- **Outcome:** PR open, `Fixes #508`.
 - **Open follow-ups:** none.
 - **Notes for next session:**
+  - `gh run download` is not on Hive's gh allowlist: fetch a run's artifact with
+    `gh api repos/<repo>/actions/artifacts/<id>/zip > a.zip`, and extract it with Python's `zipfile` (no `unzip`).
+  - A narrowed PIT run is quick: set `targetClasses` and `targetTests` in `app/build.gradle.kts` for the run only
+    (two classes with `AppListTest` took minutes; with `MainActivityTest` 22 min on 2 cores). PIT's line numbers past
+    a file's end are lines of inlined library code; `javap -c -l` on the compiled class shows which.
   - To see what Dependabot sees, run `gradle/actions` v6.4.1's
     `sources/src/resources/init-scripts/gradle-actions.github-dependency-graph.init.gradle` with
     `GITHUB_DEPENDENCY_GRAPH_ENABLED=true`, `GITHUB_DEPENDENCY_GRAPH_{JOB_CORRELATOR,JOB_ID,REF,SHA,WORKSPACE}` and

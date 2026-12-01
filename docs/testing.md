@@ -276,9 +276,11 @@ formatter to GMT, which a test can only notice on a machine whose zone is not GM
 
 Not every survivor is worth a test. PIT mutates bytecode, so Kotlin's generated code (null checks, `copy`, `when`
 tables) and the Compose compiler's skipping checks give mutants no test can kill, and some survivors are equivalent to
-the original code. The accepted ones live in a reviewed baseline per module, `config/mutation/<module>.txt`, one line
-per survivor: class, method and descriptor, mutator and PIT's description, without the line number, so an edit
-elsewhere in a file does not invalidate it.
+the original code. Compose 1.13's `Dp` arithmetic (`plus`, `times`), inlined into the app, ends in `+ 0f`, which only
+turns `-0f` into `0f`; PIT's mutant of that addition gives the same layout, so it survives every test (#508). The
+accepted ones live in a reviewed baseline per module, `config/mutation/<module>.txt`, one line per survivor: class,
+method and descriptor, mutator and PIT's description, without the line number, so an edit elsewhere in a file does not
+invalidate it.
 `scripts/mutation-check.sh <mutations.xml> <baseline>` exits 1 on a survivor the baseline does not list and 2 when the
 report is missing or holds no mutations. It lists the baseline entries that no longer survive, so the baseline can
 shrink. `--write` replaces the baseline with the report's survivors and exits 2 when it cannot write the file; review
