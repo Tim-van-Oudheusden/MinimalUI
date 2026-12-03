@@ -105,6 +105,20 @@ locally.
 The engine and the shipped rules are covered by
 `tests/src/test/kotlin/dev/buildwithtim/minimalui/tooling/TierClassifyScriptTest.kt`,
 which also checks that the file is YAML and that every rule appears under its
-tier above. Update the rules, their tests, and this document in the same PR.
-The config (`high .github/*`), the script (`high scripts/*`) and the test
-(`high tests/*`) are high risk; this doc is low.
+tier above. Update the rules, their tests, the matching label rule in
+`.github/labeler.yml` (see [Pull request labels](#pull-request-labels)), and
+this document in the same PR. The config (`high .github/*`), the script
+(`high scripts/*`) and the test (`high tests/*`) are high risk; this doc is low.
+
+## Pull request labels
+
+`.github/workflows/labeler.yml` labels each pull request by the paths it
+changes, from the rules in `.github/labeler.yml` (such as `app`, `ci` and
+`documentation`). The labels help find and filter pull requests; they do not
+set the tier, the review, or who merges.
+
+The two files cover the same paths (#100): `PolicyLabelParityTest` in `tests/`
+fails when `.github/risk-assessment.yml` has a rule for a path that no label
+matches, or when a label matches a path that has no rule. A new risk rule
+therefore needs a label rule in the same PR, and a new label rule needs a risk
+rule.
