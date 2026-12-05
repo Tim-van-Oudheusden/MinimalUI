@@ -1,5 +1,6 @@
 package dev.buildwithtim.minimalui.tooling
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,5 +70,28 @@ class LintConfigTest {
                 Regex("""alias\(\s*libs\.plugins\.android\.lint\s*\)""").containsMatchIn(script),
             )
         }
+    }
+
+    // CONTRIBUTING's Android Lint paragraph names the modules that run lint in its first sentence, and `e2e` as the one
+    // that does not; the names there that are modules must be exactly the linted ones plus the exempt ones (#519).
+    @Test
+    fun `the CONTRIBUTING Android Lint paragraph names every linted module`() {
+        val section =
+            Regex("""(?s)### Android Lint\n(.*?)(?=\n###? )""")
+                .find(Repo.read("CONTRIBUTING.md"))
+                ?.groupValues
+                ?.get(1)
+        assertTrue("an `### Android Lint` section in CONTRIBUTING.md", section != null)
+        val sentence = section!!.replace(Regex("""\s+"""), " ").substringBefore(" plugin.")
+        val unlinted = Repo.modules().toSet() - modules.toSet()
+        val named =
+            Regex("""`([^`]+)`""")
+                .findAll(sentence)
+                .map { it.groupValues[1] }
+                .filter { it in Repo.modules() }
+                .toSet()
+
+        assertEquals("linted modules the paragraph's first sentence names", modules.toSet(), named - unlinted)
+        assertTrue("the paragraph must name $unlinted as having no lint: $named", named.containsAll(unlinted))
     }
 }
