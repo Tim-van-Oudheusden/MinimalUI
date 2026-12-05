@@ -280,11 +280,13 @@ The commit that first formatted the code base is listed in `.git-blame-ignore-re
 
 ### Android Lint
 
-Every module runs Android Lint as part of `check`: `app` through AGP, `core` and `tests` through the standalone
-`com.android.lint` plugin. Each `lint {}` block turns on every check (`checkAllWarnings`) and fails on any warning;
-`app` adds [Slack's Compose rules](https://slackhq.github.io/compose-lints/rules/) through `lintChecks`, and
-`LintConfigTest` fails if a module stops treating warnings as errors. `core` and `tests` lint their test sources
-too; `app` keeps lint's default for its Robolectric tests, where device-runtime checks misfire.
+Every module but `e2e` runs Android Lint as part of `check`: `app` through AGP, `core`, `pitest-compose` and `tests`
+through the standalone `com.android.lint` plugin. AGP gives a `com.android.test` module such as `e2e` no lint task
+([End-to-end tests](docs/testing.md#end-to-end-tests)). Each `lint {}` block turns on every check (`checkAllWarnings`)
+and fails on any warning; `app` adds [Slack's Compose rules](https://slackhq.github.io/compose-lints/rules/) through
+`lintChecks`, and `LintConfigTest` fails if a module stops treating warnings as errors. `core`, `pitest-compose` and
+`tests` lint their test sources too; `app` keeps lint's default for its Robolectric tests, where device-runtime checks
+misfire.
 
 A check that is noise for this project is turned off by name in the module's `lint { disable += ... }`, with a comment
 saying why. Never `@Suppress`/`@SuppressLint` a finding and never add a lint baseline.
