@@ -128,7 +128,10 @@ class AiAuditReportScriptTest {
     fun `reads a source branch from the prefix, not from a mention`() {
         val result = report(pr(8, branch = "fix/claude/8"), pr(9, branch = "fix/dependabot/9"))
 
-        result.rows("Ledger").forEach { assertTrue(it, it.contains(" | Other | ")) }
+        assertEquals(result.stderr, 0, result.exitCode)
+        val rows = result.rows("Ledger")
+        assertEquals(rows.joinToString("\n"), 2, rows.size)
+        rows.forEach { assertTrue(it, it.contains(" | Other | ")) }
     }
 
     // `gh pr list` (GraphQL) reports a GitHub App author as `app/<slug>`; the REST API as `<slug>[bot]`.
