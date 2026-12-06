@@ -212,6 +212,7 @@ Linux](CONTRIBUTING.md#running-it-in-an-emulator-on-linux) sets one up.
 | --- | --- |
 | [`docs/usage.md`](docs/usage.md) | Every screen in detail: the home screen, menus, collections, groups, work apps, app clones, settings, where your setup is kept |
 | [`DEVICES.md`](DEVICES.md) | Phones MinimalUI has been tried on, and how to report yours |
+| [`docs/roadmap.md`](docs/roadmap.md) | Where the project stands, the next milestones and what is deferred |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup, emulator, project layout, workflow, quality gates, releasing |
 | [`docs/testing.md`](docs/testing.md) | Where each test runs, coverage floors, quality reports, store screenshots |
 | [`docs/risk-tiers.md`](docs/risk-tiers.md) | How pull requests are classified by risk |
