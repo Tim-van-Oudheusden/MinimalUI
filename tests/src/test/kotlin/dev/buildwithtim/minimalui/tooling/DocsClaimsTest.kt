@@ -269,6 +269,21 @@ class DocsClaimsTest {
         assertEquals(inRunbook, inReadme)
     }
 
+    // scripts/release-signer-check.sh checks each release against this file (#524). Users check a download against
+    // the digest the README and the runbook state, so the release must be checked against one of those; after a
+    // rotation they state the new digest beside the old one.
+    @Test
+    fun `the release signer check expects a certificate digest the README and the release key runbook state`() {
+        val expected = Repo.read(".github/release-signing-certificate.sha256").trim()
+        val digest = Regex("""\b[0-9a-f]{64}\b""")
+
+        assertTrue(expected, expected.matches(digest))
+        for (doc in listOf("README.md", "docs/runbooks/release-key.md")) {
+            val stated = digest.findAll(Repo.read(doc)).map { it.value }.toSet()
+            assertTrue("$doc states $stated", expected in stated)
+        }
+    }
+
     // build.gradle.kts adds the build-tool-floors constraints to these tool configurations; the docs/testing.md section
     // a Dependabot alert in a build-tool transitive sends a reader to names each one, so the floor's reach is not
     // checked in one configuration while the alert sits in another (#454, after #444).
