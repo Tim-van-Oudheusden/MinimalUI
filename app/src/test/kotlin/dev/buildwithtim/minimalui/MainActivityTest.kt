@@ -732,7 +732,7 @@ class MainActivityTest {
         awaitListed("MinimalUI", listed = false)
         rule.onNodeWithText("Settings").assertIsFocused()
         shadowOf(application.packageManager)
-            .removeResolveInfosForIntent(Intent(Settings.ACTION_SETTINGS), "com.example.settings")
+            .removeActivity(ComponentName("com.example.settings", "com.example.settings.Main"))
         openMenu(activity)
 
         press(Key.DirectionDown)
