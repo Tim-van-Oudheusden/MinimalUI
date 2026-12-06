@@ -81,6 +81,9 @@ internal class LauncherState(
     /** Whether [app] belongs to a work profile whose apps are turned off (#78): it stays listed, dim. */
     fun isPaused(app: LauncherApp): Boolean = app.profile in loaded?.paused.orEmpty()
 
+    /** The package of Android's Settings as the last load found it, for the menu and Hide to read (#521). */
+    val settingsPackage: String? get() = loaded?.settingsPackage
+
     /**
      * What the root list shows: the full list under its block of favourites, recently used apps and the Collections
      * row, and above the Groups row, without the hidden apps, or the apps the query keeps, the hidden ones last.
