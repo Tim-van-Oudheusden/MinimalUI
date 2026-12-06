@@ -723,6 +723,24 @@ class MainActivityTest {
         rule.onNodeWithText("Uninstall").assertIsNotEnabled()
     }
 
+    @Test
+    fun `Settings stays undeletable and unhideable from the loaded package once the live lookup no longer finds it`() {
+        installSystemSettings()
+        val activity = launch()
+        awaitListed("Settings")
+        type(activity, KeyEvent.KEYCODE_S)
+        awaitListed("MinimalUI", listed = false)
+        rule.onNodeWithText("Settings").assertIsFocused()
+        shadowOf(application.packageManager)
+            .removeResolveInfosForIntent(Intent(Settings.ACTION_SETTINGS), "com.example.settings")
+        openMenu(activity)
+
+        press(Key.DirectionDown)
+        rule.onNodeWithText("Uninstall").assertIsNotEnabled()
+        chooseRow("Hide")
+        rule.onNodeWithText("Hide").assertIsFocused().assertIsNotEnabled()
+    }
+
     // One row taller than the default screen, for the hint row (#74): the menu's recents rows still fit on it.
     @Test
     @Config(qualifiers = "h514dp")

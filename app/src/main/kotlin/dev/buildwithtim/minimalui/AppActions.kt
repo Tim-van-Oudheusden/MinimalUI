@@ -45,7 +45,7 @@ internal class AppActions(
                 // Android's Settings keeps the way back to another home app;
                 // MinimalUI's row stands for the launcher itself.
                 isSettingsEntry =
-                    app.isLauncherSettings || app.packageName == packageManager.systemSettings()?.packageName,
+                    app.isLauncherSettings || app.packageName == state.settingsPackage,
                 isRecent = app in recent,
                 hasRecents = recent.isNotEmpty(),
                 isFavourite = app in stores.favourites,
@@ -118,7 +118,7 @@ internal class AppActions(
 
     // Hidden from inside a collection, the app leaves its list as if removed, though the collection still holds it.
     private fun hide(menu: Screen.Menu) {
-        stores.save(stores.hidden.hidden(menu.app, packageManager.systemSettings()?.packageName))
+        stores.save(stores.hidden.hidden(menu.app, state.settingsPackage))
         menu.collection?.let(state::leaveCollectionIfGone)
         menu.group?.let(state::leaveGroupIfGone)
     }
