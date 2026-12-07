@@ -123,15 +123,17 @@ val robolectricJars =
         into(robolectricJarsDir)
     }
 
+// A zone off GMT with no daylight saving (#439): clockText pins its formatter to GMT, and on a UTC machine (GitHub's
+// runners) a test could not notice that pin going missing. The unit tests and PIT's test JVMs both run in it.
+val testTimeZone = "Asia/Kolkata"
+
 tasks.withType<Test>().configureEach {
     inputs
         .files(robolectricJars)
         .withPropertyName("robolectricJars")
         .withPathSensitivity(PathSensitivity.NAME_ONLY)
     systemProperty("robolectric.offline", "true")
-    // A zone off GMT with no daylight saving (#439): clockText pins its formatter to GMT, and on a UTC machine (GitHub's
-    // runners) a test could not notice that pin going missing.
-    systemProperty("user.timezone", "Asia/Kolkata")
+    systemProperty("user.timezone", testTimeZone)
     // Relative to the test JVM's working directory, the app module, so the build cache key holds no absolute path.
     systemProperty(
         "robolectric.dependency.dir",
@@ -172,14 +174,15 @@ dependencies {
 // leave it out; `./gradlew :app:testDebugUnitTest -PstoreScreenshots` runs only it and writes the PNGs to the fastlane
 // listing, where the README links them.
 val storeScreenshots = providers.gradleProperty("storeScreenshots").isPresent
+val storeScreenshotsClass = "dev.buildwithtim.minimalui.StoreScreenshots"
 val screenshotsDir = rootProject.layout.projectDirectory.dir("fastlane/metadata/android/en-US/images/phoneScreenshots")
 tasks.withType<Test>().configureEach {
     if (storeScreenshots) {
-        filter.includeTestsMatching("dev.buildwithtim.minimalui.StoreScreenshots")
+        filter.includeTestsMatching(storeScreenshotsClass)
         systemProperty("screenshots.dir", screenshotsDir.asFile.absolutePath)
         outputs.upToDateWhen { false }
     } else {
-        filter.excludeTestsMatching("dev.buildwithtim.minimalui.StoreScreenshots")
+        filter.excludeTestsMatching(storeScreenshotsClass)
     }
 }
 
@@ -195,7 +198,7 @@ pitest {
     targetClasses.set(listOf("dev.buildwithtim.minimalui.*"))
     excludedClasses.set(listOf("dev.buildwithtim.minimalui.BuildConfig"))
     // Renders screenshots and asserts nothing, as in the unit test runs above.
-    excludedTestClasses.set(listOf("dev.buildwithtim.minimalui.StoreScreenshots"))
+    excludedTestClasses.set(listOf(storeScreenshotsClass))
     // Each test JVM holds a Robolectric sandbox in up to 2 GB of heap: four fit GitHub's 16 GB runner, and its 4 CPUs.
     threads.set(4)
     outputFormats.set(listOf("XML", "HTML"))
@@ -219,7 +222,7 @@ pitest {
             // unit tests (Robolectric's file descriptor shadow needs it), and Robolectric offline from the same jars.
             "--add-opens=java.base/java.io=ALL-UNNAMED",
             "-Drobolectric.offline=true",
-            "-Duser.timezone=Asia/Kolkata",
+            "-Duser.timezone=$testTimeZone",
             "-Drobolectric.dependency.dir=${robolectricJarsDir.get().asFile.absolutePath}",
         ),
     )
