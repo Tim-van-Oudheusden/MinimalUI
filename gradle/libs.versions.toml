@@ -15,7 +15,7 @@ composeBom = "2026.11.01"
 # Slack's Compose lint checks, loaded into the app's Android Lint through lintChecks.
 composeLints = "1.6.1"
 # The first detekt release built against Kotlin 2.4 (#135); pinned exactly, an alpha has no compatibility promise.
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 freemarker = "2.3.35"
 guava = "33.8.0-jre"
 httpclient = "4.5.14"
