@@ -143,8 +143,9 @@ each want a Gradle cache of their own: `SANDBOX_GRADLE_VOLUME=minimalui-sandbox-
 For a shell in the sandbox instead, run the same `podman run` the script does with `-it` and `bash` in place of
 `./gradlew`.
 
-In a git worktree, `.git` is a file pointing outside the mount, so git commands inside the container see no
-repository; the Gradle gates do not need one.
+In a git worktree, `.git` is a file pointing at the main checkout's git directory, outside the mount. The Gradle gates
+need a repository (`:tests:test` runs `git ls-files`), so the script also mounts that git common dir at its own absolute
+path, and git commands inside the container work.
 
 ## End-to-end tests
 

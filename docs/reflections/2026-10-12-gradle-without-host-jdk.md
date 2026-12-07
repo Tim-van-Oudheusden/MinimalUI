@@ -23,4 +23,5 @@ the container:
 
 ## Encoded in
 
-`.claude/memory/corrections.tsv` (jq skip). The sandbox image (#26) gives a reproducible JDK + SDK environment.
+`.claude/memory/corrections.tsv` (jq skip). The git-in-worktree lesson lives in `scripts/sandbox-gradlew.sh`, which mounts the main checkout's git
+common dir when run from a worktree (#531; `docs/testing.md#running-the-gates`). The sandbox image (#26) gives a reproducible JDK + SDK environment.

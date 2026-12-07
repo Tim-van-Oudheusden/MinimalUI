@@ -90,6 +90,59 @@ class SandboxGradlewScriptTest {
         assertTrue(calls.readLines().toString(), "minimalui-sandbox-gradle-135:/home/dev/.gradle" in calls.readLines())
     }
 
+    private fun git(
+        workDir: File,
+        vararg args: String,
+    ) = runProcess(
+        listOf("git", "-c", "user.name=t", "-c", "user.email=t@example.com") + args,
+        workDir,
+        mergeStderr = true,
+    ).also { assertEquals(it.stdout, 0, it.exitCode) }
+
+    /** A copy of the script in a fresh repository at [root], so the mounts it computes are for that checkout. */
+    private fun scriptIn(root: File): File {
+        root.resolve("scripts").mkdirs()
+        val copy = root.resolve("scripts/sandbox-gradlew.sh")
+        Repo.script("scripts/sandbox-gradlew.sh").copyTo(copy)
+        copy.setExecutable(true)
+        return copy
+    }
+
+    private fun runIn(script: File) =
+        runProcess(
+            listOf(script.path, "check"),
+            script.parentFile,
+            env = mapOf("HOME" to home.path, "PATH" to "${bin.path}:${System.getenv("PATH")}"),
+        )
+
+    // :tests:test runs git ls-files; a worktree's .git file points outside the /workspace mount (#531).
+    @Test
+    fun `mounts the main checkout's git directory at its own path from a worktree`() {
+        val main = dir.resolve("main").apply { mkdirs() }
+        git(main, "init", "-q")
+        git(main, "commit", "-q", "--allow-empty", "-m", "init")
+        val worktree = dir.resolve("wt")
+        git(main, "worktree", "add", "-q", worktree.path)
+
+        val result = runIn(scriptIn(worktree))
+
+        assertEquals(result.stderr, 0, result.exitCode)
+        val common = main.canonicalPath + "/.git"
+        assertTrue(calls.readLines().toString(), "$common:$common:z" in calls.readLines())
+    }
+
+    @Test
+    fun `mounts no git directory from a normal checkout`() {
+        val checkout = dir.resolve("plain").apply { mkdirs() }
+        git(checkout, "init", "-q")
+
+        val result = runIn(scriptIn(checkout))
+
+        assertEquals(result.stderr, 0, result.exitCode)
+        assertEquals(1, calls.readLines().count { it.startsWith("${checkout.canonicalPath}:") })
+        assertFalse(calls.readLines().toString(), calls.readLines().any { it.contains(".git") })
+    }
+
     @Test
     fun `stops before podman when there is no debug keystore`() {
         keystore.delete()
