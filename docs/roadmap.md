@@ -44,12 +44,18 @@ candidate". This milestone proposes what a release candidate would have to show.
 
 | Track | Work | Who |
 | --- | --- | --- |
-| Device reports | Bring the device-report checklist up to date with Export and Import setup, rotation and dark mode, and work apps and clones (#482), so a report answers the questions below | An agent |
+| Device reports | Bring the device-report checklist up to date with Export and Import setup, rotation and dark mode, and work apps and clones (#482), so a report answers the questions below | An agent, once the owner labels the issue `ai-fix-requested` |
 | Testers | A call for testers among owners of keyboard phones (#501, waiting on the owner's choice) | The owner posts; an agent drafts and tracks replies |
-| Updates | Tell release users how to get the next release without checking GitHub by hand (#500) | An agent |
-| Input | Handle a gamepad's A, B and Select buttons, for Android handhelds (#514). Not an exit criterion: it widens the audience rather than proving the main one | An agent |
+| Updates | Tell release users how to get the next release without checking GitHub by hand (#500) | An agent, once the owner labels the issue `ai-fix-requested` |
+| Input | Handle a gamepad's A, B and Select buttons, for Android handhelds (#514). Not an exit criterion: it widens the audience rather than proving the main one | An agent, once the owner labels the issue `ai-fix-requested` |
 | Developer verification | Register the package and release key with Google before 2027-03-01, or warn release users (#522, waiting on the owner's choice) | The owner |
 | Releases | Cut a patch release once user-visible fixes are waiting on `main` that no release carries, following the contributing guide's [Cutting a release](../CONTRIBUTING.md#cutting-a-release) | The owner tags |
+
+No agent starts these tracks on its own. Hive filed #482, #500 and #514 as roadmap items for someone else to implement,
+and none of its agents has taken them up: on 2026-12-07 #482 had waited 14 days with no claim and no pull request.
+Claude Code in CI takes an issue when a person labels it `ai-fix-requested` ([`docs/multi-agent.md`](multi-agent.md)); a
+label Hive applies does not start it. Label #500 first, since it is an exit criterion and changes only the README
+(#529).
 
 **Exit criteria** (a proposal for the owner to edit on #164):
 
