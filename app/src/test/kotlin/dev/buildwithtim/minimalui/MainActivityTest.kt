@@ -848,7 +848,8 @@ class MainActivityTest {
         Settings.System.putString(application.contentResolver, Settings.System.TIME_12_24, "12")
         application.sendBroadcast(Intent(Intent.ACTION_TIME_CHANGED))
 
-        rule.waitUntil(timeoutMillis = 5_000) { texts().any { it.matches(Regex("""\d{1,2}:\d\d[ ${'\u202F'}](AM|PM)""")) } }
+        val twelveHour = Regex("""\d{1,2}:\d\d[ ${'\u202F'}](AM|PM)""")
+        rule.waitUntil(timeoutMillis = 5_000) { texts().any { it.matches(twelveHour) } }
     }
 
     @Test
