@@ -175,8 +175,8 @@ There's no way back to this signing identity. The next release starts a new one:
 
   The output must equal the digest under [Symptom](#symptom). Keep a second copy of the keystore and its password in
   a separate place.
-- **Not guarded yet:** the Release workflow publishes the signed APK without checking its signer, so a replaced
-  `RELEASE_KEYSTORE_BASE64` would publish a release that no existing install accepts.
-  `scripts/release-signer-check.sh <apk>` makes that check against `.github/release-signing-certificate.sha256`, and
-  #524 runs it in `release.yml`. And after a rotation, CI can't sign with the lineage at all. Both are `release.yml`
-  changes, which are high tier and human-reviewed ([`docs/risk-tiers.md`](../risk-tiers.md)).
+- **Guarded:** the Release workflow runs `scripts/release-signer-check.sh` on the signed APK before it publishes it.
+  An APK signed by any certificate but the one in `.github/release-signing-certificate.sha256` fails the run, so a
+  replaced `RELEASE_KEYSTORE_BASE64` publishes nothing.
+- **Not guarded:** after a rotation, CI can't sign with the lineage at all. That is a `release.yml` change, which is
+  high tier and human-reviewed ([`docs/risk-tiers.md`](../risk-tiers.md)).
