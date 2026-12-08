@@ -93,7 +93,9 @@ Use the Android SDK's `apksigner` (build-tools 33 or later) and the backup copy 
    later update signed with the old key alone. That refusal is what makes the leaked key useless.
 3. Open the fix-forward pull request that raises `versionName` and `versionCode`
    ([`CONTRIBUTING.md#cutting-a-release`](../../CONTRIBUTING.md#cutting-a-release)), and merge it. With the secrets
-   deleted, the Release workflow publishes nothing.
+   deleted, the Release workflow publishes nothing. In the same pull request, put the new key's digest in
+   `.github/release-signing-certificate.sha256`, which `scripts/release-signer-check.sh` checks releases against, and
+   beside the old one in the README and under [Symptom](#symptom): `DocsClaimsTest` fails until both state it.
 4. On a clean checkout of that merge commit, build the unsigned release APK and sign it with the new key and the
    lineage:
 
@@ -152,7 +154,9 @@ There's no way back to this signing identity. The next release starts a new one:
 
 1. Create a new key and set the four secrets, as in
    [`CONTRIBUTING.md#the-release-key`](../../CONTRIBUTING.md#the-release-key), and raise `versionName` and
-   `versionCode` as usual.
+   `versionCode` as usual. Put the new key's digest in `.github/release-signing-certificate.sha256`, which
+   `scripts/release-signer-check.sh` checks releases against, and beside the old one in the README and under
+   [Symptom](#symptom).
 2. Keep the last release signed with the old key on **Releases**. Users who are still on v0.1.2 or earlier have no
    **Export setup**, so they first update to it (it installs over theirs), then export.
 3. In the new release's notes and a pinned issue, tell users the order: **MinimalUI settings → Export setup**, then
@@ -171,7 +175,8 @@ There's no way back to this signing identity. The next release starts a new one:
 
   The output must equal the digest under [Symptom](#symptom). Keep a second copy of the keystore and its password in
   a separate place.
-- **Not guarded:** nothing checks that a published APK's signer is the expected certificate. A replaced
-  `RELEASE_KEYSTORE_BASE64` would publish a release that no existing install accepts. And after a rotation, CI can't
-  sign with the lineage at all. Both are `release.yml` changes, which are high tier and human-reviewed
-  ([`docs/risk-tiers.md`](../risk-tiers.md)).
+- **Not guarded yet:** the Release workflow publishes the signed APK without checking its signer, so a replaced
+  `RELEASE_KEYSTORE_BASE64` would publish a release that no existing install accepts.
+  `scripts/release-signer-check.sh <apk>` makes that check against `.github/release-signing-certificate.sha256`, and
+  #524 runs it in `release.yml`. And after a rotation, CI can't sign with the lineage at all. Both are `release.yml`
+  changes, which are high tier and human-reviewed ([`docs/risk-tiers.md`](../risk-tiers.md)).
