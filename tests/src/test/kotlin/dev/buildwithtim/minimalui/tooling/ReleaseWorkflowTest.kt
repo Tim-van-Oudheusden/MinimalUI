@@ -297,4 +297,18 @@ class ReleaseWorkflowTest {
         assertTrue(output, exitCode != 0)
         assertFalse("gh was called: ${ghArgs.takeIf { it.exists() }?.readText()}", ghArgs.exists())
     }
+
+    // An APK signed by another certificate installs over no earlier release, so it is checked before it is published.
+    @Test
+    fun `checks the release signer between the signed build and publishing`() {
+        val names = releaseSteps.map { it["name"] }
+        val check = releaseSteps.single { it["name"] == "Check the release signer" }
+
+        assertEquals(
+            "scripts/release-signer-check.sh app/build/outputs/apk/release/app-release.apk",
+            check["run"].toString().trim(),
+        )
+        assertEquals(names.indexOf("Signed release build") + 1, names.indexOf("Check the release signer"))
+        assertEquals(names.indexOf("Check the release signer") + 1, names.indexOf("Publish release"))
+    }
 }
