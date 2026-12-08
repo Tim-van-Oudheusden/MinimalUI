@@ -843,12 +843,13 @@ class MainActivityTest {
         Settings.System.putString(application.contentResolver, Settings.System.TIME_12_24, "24")
         launch()
         awaitListed("Alarm")
-        assertTrue(texts().toString(), texts().any { it.matches(Regex("\\d\\d:\\d\\d")) })
+        assertTrue(texts().toString(), texts().any { it.matches(Regex("""\d\d:\d\d""")) })
 
         Settings.System.putString(application.contentResolver, Settings.System.TIME_12_24, "12")
         application.sendBroadcast(Intent(Intent.ACTION_TIME_CHANGED))
 
-        rule.waitUntil(timeoutMillis = 5_000) { texts().any { it.matches(Regex("\\d{1,2}:\\d\\d[ \u202F](AM|PM)")) } }
+        val twelveHour = Regex("""\d{1,2}:\d\d[ ${'\u202F'}](AM|PM)""")
+        rule.waitUntil(timeoutMillis = 5_000) { texts().any { it.matches(twelveHour) } }
     }
 
     @Test
@@ -859,7 +860,7 @@ class MainActivityTest {
         launch()
         awaitListed("Alarm")
         // Korean puts the marker first: 오후 3:05, never 3:05 오후 (#129).
-        assertTrue(texts().toString(), texts().any { it.matches(Regex("(오전|오후) \\d{1,2}:\\d\\d")) })
+        assertTrue(texts().toString(), texts().any { it.matches(Regex("""(오전|오후) \d{1,2}:\d\d""")) })
     }
 
     @Test
@@ -1025,7 +1026,7 @@ class MainActivityTest {
         Settings.System.putString(application.contentResolver, Settings.System.TIME_12_24, "24")
         launch()
         openSettings()
-        val clock = Regex("\\d\\d:\\d\\d")
+        val clock = Regex("""\d\d:\d\d""")
         assertTrue(texts().any { it.matches(clock) })
         rule.onNodeWithText("42%").assertExists()
 
@@ -1470,12 +1471,14 @@ class MainActivityTest {
     /** The colour [label]'s text is drawn in. */
     private fun textColor(label: String): Color {
         val layouts = mutableListOf<TextLayoutResult>()
-        rule
-            .onNodeWithText(label, useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action!!
-            .invoke(layouts)
+        val filled =
+            rule
+                .onNodeWithText(label, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action!!
+                .invoke(layouts)
+        assertTrue(filled)
         return layouts
             .single()
             .layoutInput.style.color
@@ -2229,12 +2232,14 @@ class MainActivityTest {
             rowsMatching(activity, ""),
         )
         val layouts = mutableListOf<TextLayoutResult>()
-        rule
-            .onNodeWithText("Phone com.example.dialer", useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action!!
-            .invoke(layouts)
+        val filled =
+            rule
+                .onNodeWithText("Phone com.example.dialer", useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action!!
+                .invoke(layouts)
+        assertTrue(filled)
         val text = layouts.single().layoutInput.text
         val suffix = text.spanStyles.single()
         assertEquals("com.example.dialer", text.text.substring(suffix.start, suffix.end))
