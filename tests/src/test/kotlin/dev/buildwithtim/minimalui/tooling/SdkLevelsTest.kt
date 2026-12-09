@@ -13,6 +13,9 @@ import org.junit.Test
  * `compileSdk` comes in two forms: `compileSdk = 37`, and AGP 9's block for a minor API level,
  * `compileSdk { version = release(37) { minorApiLevel = 1 } }` (#492). Both read as `major.minor`, so `37` and
  * `release(37)` agree and `37.1` differs from them.
+ *
+ * `Dockerfile.sandbox` and CONTRIBUTING also install the `compileSdk` platform by name, so the build finds it without
+ * downloading it; each must name the app's level.
  */
 class SdkLevelsTest {
     private val levels = listOf("compileSdk", "minSdk", "targetSdk")
@@ -76,5 +79,26 @@ class SdkLevelsTest {
             }
 
         assertEquals(emptyList<String>(), differing)
+    }
+
+    // A compileSdk bump that leaves the sandbox image or a terminal-installed SDK on the old platform is green in CI,
+    // whose runner has its own SDK; Gradle then has to fetch the platform at build time (#542).
+    @Test
+    fun `the sandbox image and CONTRIBUTING install the app's compileSdk platform`() {
+        val compileSdk = declared("app").getValue("compileSdk").single()
+        val platform = Regex("""platforms[;/]android-(\d+)(?:\.(\d+))?""")
+
+        val installed =
+            mapOf(
+                "Dockerfile.sandbox" to Repo.read("Dockerfile.sandbox"),
+                "CONTRIBUTING.md" to Repo.read("CONTRIBUTING.md"),
+            ).mapValues { (_, text) ->
+                platform
+                    .findAll(text)
+                    .map { "${it.groupValues[1]}.${it.groupValues[2].ifEmpty { "0" }}" }
+                    .toList()
+            }
+
+        assertEquals(installed.mapValues { listOf(compileSdk) }, installed)
     }
 }
