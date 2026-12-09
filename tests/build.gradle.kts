@@ -77,6 +77,11 @@ tasks.test {
             .withPropertyName("repo-$path")
             .withPathSensitivity(PathSensitivity.RELATIVE)
     }
+    // SdkLevelsTest checks the platform the sandbox image installs against the app's compileSdk.
+    inputs
+        .file(repoRoot.file("Dockerfile.sandbox"))
+        .withPropertyName("repo-Dockerfile.sandbox")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     // CodeownersTest compares what CODEOWNERS and the risk rules select among the tracked files, so a file added or
     // removed anywhere in the repository can change its result.
     inputs
